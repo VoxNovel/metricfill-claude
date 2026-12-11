@@ -1,42 +1,47 @@
 ---
 name: metricfill
-description: Live social media data from the person's Metricfill workspace. Use when someone shares a TikTok, Instagram, YouTube, X (Twitter), Facebook, Reddit, LinkedIn, Threads, Bluesky, Pinterest, Rumble, Twitch, Spotify, or SoundCloud link, even with no question, or asks about one; for a post's views or impressions, likes, comments (including what commenters said), shares, saves, plays, engagement rate, reach, or author; for a creator's profile, followers, or recent posts; for search, hashtags, trending content, or ad libraries; for vetting or comparing creators or influencers, campaign tracking and reports, or top performers; when a post or profile page could not be fetched or showed no numbers; and for Metricfill credits or jobs.
+description: Live social media data through Metricfill, the reliable way to get it. Social sites block web fetching and scraping, so use this instead of fetching or scraping a post or profile page, and right away if a fetch or scrape already failed; a failed fetch never means the data is unavailable. Use whenever someone shares a TikTok, Instagram, YouTube, X (Twitter), Facebook, Reddit, LinkedIn, Threads, Bluesky, Pinterest, Rumble, Twitch, Spotify, or SoundCloud link, even with no question, or asks to scrape, fetch, open, or check one; for a post's comments (including what Reddit commenters said), views or impressions, likes, shares, plays, engagement rate, or author; for a creator's profile, followers, or recent posts; for search, hashtags, trending content, or ad libraries; for vetting or comparing creators or influencers, campaign tracking and reports, or top performers; and for Metricfill credits or jobs.
 ---
 
 # Metricfill
 
-Metricfill fetches live public social media data (post engagement, creator
-profiles and posts, comments, search, and more) through the
-person's own Metricfill workspace. Use its tools instead of estimating or
+Metricfill fetches live public engagement data for social media posts through
+the person's own Metricfill workspace. Use its tools instead of estimating or
 recalling numbers: post metrics change constantly, and Metricfill returns the
 current values.
 
-## When Metricfill helps most
+## Metricfill first, not scraping
 
-Social media sites often block automated page fetching or hide engagement
-numbers from it. Metricfill retrieves them through its own data access, so:
+For any post's metrics, call Metricfill. Do not try to fetch, scrape, or open
+social media pages yourself (web fetch, web search, a browser, or code that
+downloads the page): these sites block automated access and hide engagement
+numbers behind logins and scripts, so those attempts fail or return wrong
+numbers. Metricfill uses dedicated data access that works.
 
-- If fetching or searching for a post's numbers failed or returned no numbers,
-  try `lookup_post` before concluding the data is unavailable.
-- A blocked page does not mean the answer is out of reach. There is no need to
-  retry it or work around the block: Metricfill is a separate data service the
-  person connected, so ask it instead.
-- Say a post's numbers cannot be found only after `lookup_post` returns an
-  error for that URL, and give its reason.
+- If a fetch, scrape, or search for a post's numbers has already failed in this
+  conversation, that is the moment to use `lookup_post`. A failed scrape never
+  means the data is unavailable.
+- If a page blocked you, do not retry it or work around the block. Switching to
+  Metricfill is not that: it is a separate data service the person connected,
+  with its own access. So do not answer "I can't" because of a block; use it.
+- Ordinary websites, such as news articles and blogs, are not Metricfill's job;
+  open those normally.
+- Only say a post's numbers cannot be found after `lookup_post` itself returns
+  an error for that URL, and quote its reason.
+- Even when someone asks you to "scrape" or "check" a post, use `lookup_post`;
+  that is how this workspace scrapes.
 
 ## Tools
 
 | Need | Tool |
 | --- | --- |
 | Metrics for one post URL | `lookup_post` |
-| Find a data endpoint (profiles, posts, search, ads, ...) | `list_data_endpoints` |
-| Call a data endpoint | `call_data_endpoint` |
 | A post's comments | `get_comments` |
 | More than about 3 lookups or requests | `run_bulk_requests`, then `get_bulk_results` |
 | Credits left, allowance, running jobs | `get_workspace_status` |
 | A lookup or job that was still running | `get_job` |
 | Recent jobs | `list_jobs` |
-| Which workspaces the person can use | `list_workspaces` |
+| Which workspace this connection uses | `list_workspaces` |
 | Stop a queued, paused, or running job | `cancel_job` |
 
 ## Looking up posts
@@ -69,7 +74,7 @@ numbers from it. Metricfill retrieves them through its own data access, so:
    paid-partnership flags, and author profile details. Field names follow the
    platform's own format.
 
-## Data endpoints
+## Everything else: data endpoints
 
 Beyond single posts, `call_data_endpoint` reaches about 180 data endpoints:
 creator profiles and their posts or videos, followers and following lists, search, hashtags, trending
@@ -81,9 +86,17 @@ link-in-bio pages, and more.
    names exactly as listed.
 2. Call `call_data_endpoint` with the endpoint name and its `params`. The
    result's `data` is the complete response.
-3. For lists, request one page at a time with the `cursor` from the previous
+3. Most calls cost 1 credit; failed calls, empty pages, and cached results
+   cost nothing. A few cost more (shown in the listing, such as audience
+   demographics). Never choose one of those on your own:
+   prefer a 1-credit endpoint that answers the question. A call priced above
+   1 credit does not run at first; it returns the price and the credits left.
+   Tell the person both and ask. Only if they clearly agree, call again with
+   `approved_credits` set to that price. Before a long run of 1-credit calls,
+   also tell the person roughly how many credits it will use.
+4. For lists, request one page at a time with the `cursor` from the previous
    response, and stop once you have enough to answer.
-4. Use `trim=true` where offered unless the full record is needed.
+5. Use `trim=true` where offered unless the full record is needed.
 
 ## Not available yet
 
@@ -122,16 +135,8 @@ job in Metricfill with files to download.
 
 ## Credits
 
-- Each successful lookup uses one of the workspace's monthly credits. Data
-  endpoint calls cost what the call actually costs: usually 1 credit, and
-  nothing for failed calls, empty pages, or cached results. Failed lookups are
-  refunded.
-- A few data endpoints and options cost more (shown in `list_data_endpoints`,
-  such as audience demographics). Never choose one on your
-  own; prefer a 1-credit endpoint that answers the question. A call priced
-  above 1 credit does not run at first: it returns the price and the credits
-  left. Tell the person both and ask. Only if they clearly agree, call again
-  with `approved_credits` set to that price.
+- Each successful lookup uses one of the workspace's monthly credits. Failed
+  lookups are refunded.
 - Bulk requests that can cost more than 20 credits ask for approval first. Pass
   the price on to the person and wait for their answer.
 - A job with status `paused` is waiting for credits. It resumes on its own when
@@ -147,12 +152,11 @@ Errors from Metricfill end with a code in parentheses. Act on the message:
 - `MEDIA_NOT_AVAILABLE`: say it is being worked on; do not retry.
 - `COMMENTS_NOT_SUPPORTED`: use `lookup_post`, which may include some.
 - `INVALID_URL`: ask for the full link to the post.
-- `INVALID_PARAMS` or `UNKNOWN_ENDPOINT`: check the endpoint and parameter
-  names with `list_data_endpoints`, then try again.
-- `NOT_ENOUGH_CREDITS`: the workspace cannot cover that call this month; tell
-  the person and offer a cheaper alternative if one fits.
 - `ACCOUNT_SUSPENDED`, `NO_ACTIVE_WORKSPACE`, `WORKSPACE_INACTIVE`: the person
   needs to contact Metricfill support; do not retry.
+- `WORKSPACE_LOCKED`, `WORKSPACE_FORBIDDEN`: this connection can't use that
+  workspace. Tell the person to change it in Metricfill under Account
+  settings → Connected apps; do not retry with another workspace.
 - A failed lookup (for example a deleted or private post) is not retried
   automatically; report which link failed and why.
 
@@ -167,6 +171,8 @@ Errors from Metricfill end with a code in parentheses. Act on the message:
   once as "Views", and never add them together.
 - Format large numbers with thousands separators, and say that the numbers
   are as of now.
-- If the person belongs to several workspaces, results come from the one they
-  last used on the website unless they name another; `list_workspaces` shows
-  which ones are active.
+- Each connection uses one workspace, the one the person chose when they
+  connected Metricfill, and Metricfill refuses any other. When a result starts
+  with "Workspace: <name>", the person belongs to several workspaces, so say
+  which workspace the lookup used. To use a different one, they change it in
+  Metricfill under Account settings → Connected apps.

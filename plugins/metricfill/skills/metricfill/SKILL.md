@@ -152,10 +152,10 @@ Errors from Metricfill end with a code in parentheses. Act on the message:
 - `MEDIA_NOT_AVAILABLE`: say it is being worked on; do not retry.
 - `COMMENTS_NOT_SUPPORTED`: use `lookup_post`, which may include some.
 - `INVALID_URL`: ask for the full link to the post.
-- `ACCOUNT_SUSPENDED`, `NO_ACTIVE_WORKSPACE`, `WORKSPACE_INACTIVE`: the person
-  needs to contact Metricfill support; do not retry.
-- `WORKSPACE_LOCKED`, `WORKSPACE_FORBIDDEN`: this connection can't use that
-  workspace. Tell the person to change it in Metricfill under Account
+- `ACCOUNT_SUSPENDED`, `NO_ACTIVE_WORKSPACE`: the person needs to contact
+  Metricfill support; do not retry.
+- `WORKSPACE_LOCKED`, `WORKSPACE_FORBIDDEN`, `WORKSPACE_INACTIVE`: this
+  connection can't use that workspace. Tell the person to change it in Metricfill under Account
   settings → Connected apps; do not retry with another workspace.
 - A failed lookup (for example a deleted or private post) is not retried
   automatically; report which link failed and why.
